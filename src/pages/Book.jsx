@@ -201,16 +201,15 @@ function InfoStep({ info, onChange, errorKey, errorMsg }) {
 export default function Book() {
   const { booking, update, updateInfo } = useBooking()
   const [params] = useSearchParams()
-  // Exterior Wash only skips straight to the date page.
-  const [step, setStep] = useState(() => (params.get('service') === 'exterior' ? S_DATE : S_INTERIOR))
+  const [step, setStep] = useState(S_INTERIOR)
   const [err, setErr] = useState({ key: '', msg: '' })
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
 
-  // Preselect a service from ?service=basic|premium|exterior
+  // Preselect a detail from ?service=basic|premium (&exterior=1 adds the wash). The wash is never booked alone.
   useEffect(() => {
     const s = params.get('service')
-    if (s && serviceById(s)) update({ services: [s], date: '', time: '' })
+    if (s && serviceById(s) && s !== 'exterior') update({ services: params.get('exterior') === '1' ? [s, 'exterior'] : [s], date: '', time: '' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -242,16 +241,19 @@ export default function Book() {
   const back = () => {
     setErr({ key: '', msg: '' })
     if (step === S_INTERIOR) navigate('/')
-    else if (step === S_DATE) setStep(hasInterior(booking.services) ? S_ADDON : S_INTERIOR)
+    else if (step === S_DATE) setStep(S_ADDON)
     else setStep(step - 1)
   }
 
   const next = async () => {
     if (step === S_INTERIOR) {
-      if (!hasInterior(booking.services)) return toast.error('Choose a detail to continue, or book an Exterior Wash only.')
+      if (!hasInterior(booking.services)) return toast.error('Choose the Basic or Premium Interior Detail to continue.')
       return setStep(S_ADDON)
     }
-    if (step === S_ADDON) return setStep(S_DATE)
+    if (step === S_ADDON) {
+      if (!hasInterior(booking.services)) return setStep(S_INTERIOR)
+      return setStep(S_DATE)
+    }
     if (step === S_DATE) {
       if (!booking.date) return toast.error('Pick a date to continue.')
       return setStep(S_TIME)

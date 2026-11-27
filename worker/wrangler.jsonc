@@ -1,0 +1,17 @@
+// Worker newport-shine-car-detailing-v2-worker on the Servicepros714 account (same D1 as Premier, Veil Shine, Glam Dash,
+// Luxorade and Mint Glitz; every row is scoped by source = "newport-shine").
+{
+  "name": "newport-shine-car-detailing-v2-worker",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "account_id": "13a7276bec6b9f00c69f6d1711ce297d",
+  "workers_dev": true,
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "detailing-bookings-servicepros",
+      "database_id": "7d02a9bb-8a26-42e1-8c94-53e47c130045"
+    }
+  ]
+}

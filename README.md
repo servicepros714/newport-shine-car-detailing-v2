@@ -1,52 +1,49 @@
-# Newport Shine Car Detailing
+# Newport Shine Car Detailing (Newport Beach) v2
 
-Vite + React 18 booking site. Frontend on Cloudflare Pages (GitHub Actions), booking API on a Cloudflare Worker with D1 and Stripe.
+Mobile car detailing site for https://newportshinecardetailing.com. Vite + React 18, prerendered to static
+HTML, Cloudflare Pages + a Worker + the shared D1 on the **Servicepros714** Cloudflare account.
 
-- Business: Newport Shine Car Detailing, Newport Beach, CA, 949-867-6622
-- `source` tag: `newport-shine` | Booking ID prefix: `NWS-` | Worker name: `newport-shine-worker`
-- Brand (from logo): Royal Blue `#0048AB`, Chrome Silver `#B0B0B0`, Black `#000`, Navy `#001A40`
-- Fonts: Archivo (display) + Figtree (body)
+## Build
 
-## Run locally (VS Code terminal, Windows CMD)
-
-```
+```bash
 npm install
-npm run dev
+npm run build   # vite build → SSR build → scripts/prerender.js
 ```
 
-Without a real `VITE_API_URL` the site runs in demo mode: bookings are stored in the browser only and online payment is disabled.
+`scripts/prerender.js` writes one HTML file per route (`dist/<slug>.html`, served at `/<slug>`), injects each
+route's head tags, writes `sitemap.xml`, and fails the build if a title is over 60 or a description over 160
+characters. There is no `_redirects` file: unknown URLs get `dist/404.html` with a 404 status.
 
-## 1. Cloudflare Worker (dashboard, no CLI)
+## Where things live
 
-1. Workers & Pages > Create > Worker, name it `newport-shine-worker`. Paste in `worker/index.js` and deploy.
-2. Settings > Bindings > add D1 database, variable name `DB` (the table is created automatically; `worker/schema.sql` is optional).
-3. Settings > Variables and Secrets:
-   - `STRIPE_SECRET_KEY` (secret)
-   - `ADMIN_TOKEN` (secret, optional; enables `GET /api/bookings` and `PATCH /api/bookings/:id`)
-   - `ALLOWED_ORIGIN` (text, optional, e.g. the live site URL)
-4. Copy the Worker URL.
+| What | File |
+|---|---|
+| Phone, hours, prices, packages, job times, Google profile link, reviews, home FAQ | `src/lib/site.js` (the Worker has its own copy of the prices) |
+| Service + city landing pages (copy, FAQs, slugs) | `src/lib/pages.js`, rendered by `src/pages/Landing.jsx` |
+| Titles, descriptions, canonical, schema, sitemap routes | `src/lib/seo.js` |
+| Photos | `public/images/*.webp` (real Newport Shine jobs) |
+| Booking Worker | `worker/worker.js`, `worker/wrangler.jsonc` |
 
-## 2. Frontend config
+Reviews and the Google profile link: paste them into `REVIEWS` / `GOOGLE_PROFILE_URL` / `GOOGLE_RATING` in
+`src/lib/site.js`. The reviews section stays hidden while the list is empty.
 
-Edit `.env.local` (safe to commit, publishable key only):
+Only confirmed facts go on the site (see the comment at the top of `site.js`).
 
+## Booking
+
+Detail → add-on → date → time → details → `/checkout` → `/confirmation`. The Exterior Wash is an add-on only.
+Start times 8:00 AM – 5:00 PM every 30 minutes, every day, 4-hour lead time (California time), up to 90 days
+ahead. A booking row is created only at checkout: "pay later", or after the card payment succeeds (the Worker
+re-checks the PaymentIntent with Stripe; if the time was taken meanwhile it refunds automatically).
+
+Worker `newport-shine-car-detailing-v2-worker` (source `newport-shine`, IDs `NWS-…`), D1
+`detailing-bookings-servicepros`. Secrets: `STRIPE_SECRET_KEY`, `GHL_WEBHOOK_URL` (optional
+`ADMIN_TOKEN`). Deploy: `npx wrangler deploy --config worker/wrangler.jsonc`.
+
+## Deploy (Pages)
+
+```bash
+npx wrangler pages deploy dist --project-name newport-shine-car-detailing-v2 --branch main
 ```
-VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...
-VITE_API_URL=https://newport-shine-worker.<subdomain>.workers.dev
-```
 
-## 3. GitHub + Cloudflare Pages
-
-1. Create the repo, push this folder to `main`.
-2. Repo Settings > Secrets > Actions: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-3. In Cloudflare create the Pages project `newport-shine` (Direct Upload) once, or let the first workflow run create it.
-4. Each push to `main` runs `npm run build` and deploys `dist`.
-5. `public/_redirects` handles SPA routing.
-
-## Booking rules
-
-- Slots: 8:00 AM to 4:30 PM start times, 30-minute steps, every day, up to 60 days ahead. Same-day bookings need 2 hours notice.
-- Basic and Premium are alternatives; Exterior Wash can be added (+$50) or booked alone.
-- Prices are re-calculated on the Worker, never trusted from the browser.
-- `PREPAY` coupon takes $15 off when paying online.
-- If a paid slot is taken before the booking saves, the Worker refunds automatically.
+`public/_headers` keeps the `*.pages.dev` copies out of search results.

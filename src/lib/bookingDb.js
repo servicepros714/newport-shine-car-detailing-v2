@@ -1,32 +1,25 @@
-// Booking database client.
-// Live mode: talks to the Cloudflare Worker (D1 for bookings, Stripe for payments).
-// Demo mode (no VITE_API_URL, or the placeholder URL): bookings are kept in localStorage so the
-// site can be previewed locally. Payments are disabled in demo mode.
+// Booking database client: the Cloudflare Worker in worker/worker.js (shared Servicepros714 D1, scoped by
+// source "newport-shine"). The Worker prices every booking from the service ids and saves a card booking as
+// Paid only after checking the PaymentIntent with Stripe. A booking row is created only at checkout.
+// This site keeps times as "17:00"; the Worker and database use "5:00 PM", so they are converted here.
 
 import { SITE } from './site'
-import { serviceLabel } from './pricing'
+import { slotLabel } from './slots'
 
 const RAW = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '')
-const API = RAW && !RAW.includes('REPLACE') ? RAW : ''
+const API = /^https?:\/\//.test(RAW) ? RAW : ''
 export const hasBackend = Boolean(API)
 
-const LS_KEY = 'nws_demo_bookings_v1'
-const readLocal = () => {
-  try {
-    return JSON.parse(localStorage.getItem(LS_KEY) || '[]')
-  } catch {
-    return []
-  }
-}
-const writeLocal = (rows) => {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(rows))
-  } catch {
-    /* storage unavailable */
-  }
+const to24 = (label) => {
+  const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(label || '')
+  if (!m) return label
+  let h = Number(m[1]) % 12
+  if (m[3] === 'PM') h += 12
+  return `${String(h).padStart(2, '0')}:${m[2]}`
 }
 
 async function call(path, options = {}) {
+  if (!hasBackend) throw new Error(`Online booking is not connected yet. Call ${SITE.phone} to book.`)
   const res = await fetch(`${API}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -38,46 +31,48 @@ async function call(path, options = {}) {
     /* non-JSON error */
   }
   if (!res.ok) {
+    // Worker errors look like { error: 'message', code: 'slot_taken' | 'slot_taken_refunded' | ... }
     const err = new Error((data && data.error) || 'Something went wrong. Please try again.')
     err.status = res.status
+    err.code = data && data.code
     throw err
   }
   return data
 }
 
+// -> ['17:00', ...] times already taken on that date
 export async function getBookedSlots(date) {
-  if (!hasBackend) {
-    return readLocal()
-      .filter((b) => b.date === date && b.status !== 'Cancelled')
-      .map((b) => b.time)
-  }
-  const data = await call(`/api/availability?date=${encodeURIComponent(date)}&source=${SITE.source}`)
-  return data.booked || []
+  const d = encodeURIComponent(date)
+  const data = await call(`/api/availability?start=${d}&end=${d}`)
+  return ((data.booked && data.booked[date]) || []).map(to24)
 }
 
-export async function createPaymentIntent({ services, coupon, email, name }) {
-  if (!hasBackend) throw new Error('Online payment is not connected yet. Choose "I\'ll pay later" to reserve your spot.')
+// -> { clientSecret, paymentIntentId, amount }; the payment is tied to the services, date and time.
+export async function createPaymentIntent({ services, coupon, email, name, date, time }) {
   return call('/api/create-payment-intent', {
     method: 'POST',
-    body: JSON.stringify({ source: SITE.source, services, coupon, email, name }),
+    body: JSON.stringify({ services, coupon: coupon || '', email, name, date, time: slotLabel(time) }),
   })
 }
 
+// payload: { services, date, time, name, phone, email, vehicle, address, paymentIntentId?, coupon? }
+// -> { id, payment_status, total }
 export async function createBooking(payload) {
-  if (!hasBackend) {
-    const rows = readLocal()
-    if (rows.some((b) => b.date === payload.date && b.time === payload.time && b.status !== 'Cancelled')) {
-      const err = new Error('That time was just taken. Please pick another slot.')
-      err.status = 409
-      throw err
-    }
-    const id = `${SITE.idPrefix}${Math.random().toString(36).slice(2, 8).toUpperCase()}`
-    const row = { ...payload, service: serviceLabel(payload.services || []), id, status: 'Confirmed', payment_status: payload.paymentIntentId ? 'Paid' : 'Pay Later' }
-    writeLocal([...rows, row])
-    return { id, ...row }
-  }
+  const paid = Boolean(payload.paymentIntentId)
   return call('/api/bookings', {
     method: 'POST',
-    body: JSON.stringify({ source: SITE.source, ...payload }),
+    body: JSON.stringify({
+      services: payload.services,
+      date: payload.date,
+      time: slotLabel(payload.time),
+      name: payload.name,
+      phone: payload.phone,
+      email: payload.email,
+      vehicle: payload.vehicle,
+      address: payload.address,
+      coupon: paid ? payload.coupon || '' : '',
+      payLater: !paid,
+      paymentIntentId: paid ? payload.paymentIntentId : undefined,
+    }),
   })
 }

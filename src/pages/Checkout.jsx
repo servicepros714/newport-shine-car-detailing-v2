@@ -47,7 +47,7 @@ function PayForm({ draft, coupon, total, onPaid, onError }) {
         throw e
       }
 
-      const intent = await createPaymentIntent({ services: draft.services, coupon, email: draft.email, name: draft.name })
+      const intent = await createPaymentIntent({ services: draft.services, coupon, email: draft.email, name: draft.name, date: draft.date, time: draft.time })
       // Saved before confirming so a redirect-based payment method can still finish the booking.
       savePending({ draft, coupon, paymentIntentId: intent.paymentIntentId })
 
@@ -139,7 +139,8 @@ export default function Checkout() {
       finish({ ...result, paid: true })
     } catch (e) {
       if (e.status === 409) {
-        toast.error(e.message)
+        // The Worker's message says whether the payment was refunded.
+        toast.error(e.message, { duration: 8000 })
         update({ time: '' })
         navigate('/book', { replace: true })
         return

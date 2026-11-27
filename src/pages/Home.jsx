@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, MapPin, Phone, Clock } from 'lucide-react'
-import { SITE, SERVICES } from '../lib/site'
+import { ArrowRight, Check, MapPin, Phone, Clock, ChevronDown, Star } from 'lucide-react'
+import { SITE, SERVICES, FAQS, REVIEWS, GOOGLE_PROFILE_URL, GOOGLE_RATING } from '../lib/site'
 import BeforeAfter from '../components/BeforeAfter'
+import { ServiceChips, AreaChips } from '../components/LinkChips'
 
 const priceText = (s) => (s.addOn ? `+$${s.price}` : `$${s.price}`)
 
@@ -10,11 +11,11 @@ function Hero() {
     <section className="hero">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <p className="hero-kicker">Mobile detailing in {SITE.city}</p>
-          <h1>Showroom shine, delivered to your driveway.</h1>
+          <h1 className="hero-kicker">Mobile auto detailing in {SITE.city}</h1>
+          <p className="hero-title">Showroom shine, delivered to your driveway.</p>
           <p className="hero-sub">
-            Deep interior cleaning and hand-washed exteriors from Newport Shine. Pick a package, choose a time,
-            and we come to you.
+            Deep interior cleaning and hand-washed exteriors from Newport Shine, with eco-friendly products. Pick a
+            package, choose a time, and we come to you.
           </p>
           <div className="hero-cta">
             <Link to="/book" className="btn btn-light btn-lg">
@@ -28,10 +29,10 @@ function Hero() {
 
         <div className="hero-visual">
           <div className="hero-photo hero-photo-main">
-            <img src="/images/foam-suv.jpg" alt="SUV covered in thick wash foam during a hand wash" width="1000" height="1280" />
+            <img src="/images/foam-suv.webp" alt="SUV covered in thick wash foam during a hand wash" width="1000" height="1280" />
           </div>
           <div className="hero-photo hero-photo-sub">
-            <img src="/images/tundra.jpg" alt="Blue pickup truck with freshly dressed tires" width="1000" height="969" loading="lazy" />
+            <img src="/images/tundra.webp" alt="Blue pickup truck with freshly dressed tires" width="1000" height="969" loading="lazy" />
           </div>
         </div>
       </div>
@@ -40,7 +41,7 @@ function Hero() {
         <div className="quick">
           <p className="quick-label">Start your booking</p>
           <div className="quick-options">
-            {SERVICES.map((s) => (
+            {SERVICES.filter((s) => !s.addOn).map((s) => (
               <Link key={s.id} to={`/book?service=${s.id}`} className="quick-opt">
                 <span className="quick-name">{s.name}</span>
                 <span className="quick-price">{priceText(s)}</span>
@@ -70,8 +71,8 @@ function Results() {
         </div>
         <div className="results-slider">
           <BeforeAfter
-            before="/images/door-before.jpg"
-            after="/images/door-after.jpg"
+            before="/images/door-before.webp"
+            after="/images/door-after.webp"
             beforeAlt="Truck door panel before detailing, dusty with visible marks"
             afterAlt="Same door panel after detailing, clean and even in tone"
           />
@@ -82,17 +83,17 @@ function Results() {
   )
 }
 
-function Packages() {
+export function Packages({ title = 'Two interior details. One exterior wash.', showLinks = true }) {
   const details = SERVICES.filter((s) => !s.addOn)
   const wash = SERVICES.find((s) => s.addOn)
   return (
     <section id="packages" className="packages">
       <div className="container">
         <div className="section-head">
-          <h2>Two interior details. One exterior wash.</h2>
+          <h2>{title}</h2>
           <p>
-            Choose Basic or Premium for the inside, then add the Exterior Wash for +${wash.price}. Or book the
-            wash on its own.
+            Choose Basic or Premium for the inside, then add the Exterior Wash for +${wash.price}. Same prices in
+            every city we serve.
           </p>
         </div>
 
@@ -108,6 +109,7 @@ function Packages() {
                 {s.price}
               </p>
               <p className="pkg-blurb">{s.blurb}</p>
+              <p className="pkg-time"><Clock size={16} aria-hidden="true" /> About {s.duration}</p>
               <ul className="ticks">
                 {s.features.map((f) => (
                   <li key={f}>
@@ -146,15 +148,22 @@ function Packages() {
             Book Now <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
+
+        {showLinks && (
+          <div className="pkg-links">
+            <h3>More about each service</h3>
+            <ServiceChips />
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
 const STEPS = [
-  { n: '1', title: 'Choose your detail', text: 'Pick Basic, Premium or the Exterior Wash, then a day and time that suits you.' },
+  { n: '1', title: 'Choose your detail', text: 'Pick Basic or Premium, add the Exterior Wash if you like, then a day and time that suits you.' },
   { n: '2', title: 'We come to you', text: 'Tell us where the car is parked in Newport Beach and we arrive at your booked time.' },
-  { n: '3', title: 'Pay and enjoy', text: 'Prepay online and save $15, or pay after the job. Then get back into a clean car.' },
+  { n: '3', title: 'Pay and enjoy', text: 'Prepay online and save $15, or pay after the job. Every detail is backed by our satisfaction guarantee.' },
 ]
 
 function HowItWorks() {
@@ -186,19 +195,19 @@ function Gallery() {
         </div>
         <div className="mosaic">
           <figure className="m-a">
-            <img src="/images/interior.jpg" alt="Clean sedan interior with dashboard and seats" loading="lazy" />
+            <img src="/images/interior.webp" alt="Clean sedan interior with dashboard and seats" loading="lazy" />
             <figcaption>Interior detail</figcaption>
           </figure>
           <figure className="m-b">
-            <img src="/images/foam-sportscar.jpg" alt="Dark sports car with foam running down the paint and red brake calipers" loading="lazy" />
+            <img src="/images/foam-sportscar.webp" alt="Dark sports car with foam running down the paint and red brake calipers" loading="lazy" />
             <figcaption>Foam pre-soak and wheels</figcaption>
           </figure>
           <figure className="m-c">
-            <img src="/images/foam-suv.jpg" alt="SUV fully covered in foam" loading="lazy" />
+            <img src="/images/foam-suv.webp" alt="SUV fully covered in foam" loading="lazy" />
             <figcaption>Hand wash</figcaption>
           </figure>
           <figure className="m-d">
-            <img src="/images/tundra.jpg" alt="Pickup truck rear wheel with fresh tire shine" loading="lazy" />
+            <img src="/images/tundra.webp" alt="Pickup truck rear wheel with fresh tire shine" loading="lazy" />
             <figcaption>Tires and paint</figcaption>
           </figure>
         </div>
@@ -210,7 +219,8 @@ function Gallery() {
 const PROMISES = [
   { title: 'We come to you', text: 'Home, office or a parking spot near the harbor. Give us the address when you book.' },
   { title: 'Hand-washed, hand-dried', text: 'No automated tunnels. The Exterior Wash is done by hand, from rims to a spot-free dry.' },
-  { title: 'Straightforward pricing', text: '$150 Basic, $200 Premium, +$50 Exterior Wash. Pick what you need and see the total before you pay.' },
+  { title: 'Straightforward pricing', text: '$150 Basic, $200 Premium, +$50 Exterior Wash, the same in every city we serve.' },
+  { title: 'Eco-friendly products', text: 'Biodegradable products that are tough on dirt and gentle on your car.' },
 ]
 
 function About() {
@@ -246,17 +256,18 @@ function Area() {
           <ul className="area-list">
             <li>
               <MapPin size={20} aria-hidden="true" />
-              <span>We travel to your address within Newport Beach.</span>
+              <span>We travel to your address in Newport Beach and the cities below, at the same prices.</span>
             </li>
             <li>
               <Clock size={20} aria-hidden="true" />
-              <span>Mon-Sun, by appointment.</span>
+              <span>{SITE.hours}</span>
             </li>
             <li>
               <Phone size={20} aria-hidden="true" />
               <a href={SITE.phoneHref}>{SITE.phone}</a>
             </li>
           </ul>
+          <AreaChips home />
           <Link to="/book" className="btn btn-solid">
             Book Online
           </Link>
@@ -275,7 +286,58 @@ function Area() {
   )
 }
 
-function FinalCta() {
+function Reviews() {
+  if (!REVIEWS.length) return null
+  return (
+    <section id="reviews" className="nreviews">
+      <div className="container">
+        <div className="section-head">
+          <h2>What customers say</h2>
+          {GOOGLE_RATING && GOOGLE_PROFILE_URL && (
+            <p>
+              Rated {GOOGLE_RATING.value.toFixed(1)} from {GOOGLE_RATING.count} reviews on{' '}
+              <a href={GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer">Google</a>.
+            </p>
+          )}
+        </div>
+        <ul className="nreviews-grid">
+          {REVIEWS.map((r) => (
+            <li key={r.name}>
+              <span className="nreviews-stars" aria-label="5 out of 5 stars">
+                {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={16} fill="currentColor" aria-hidden="true" />)}
+              </span>
+              <blockquote>{r.text}</blockquote>
+              <cite>{r.name} · Google review</cite>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export function FaqSection({ items = FAQS, title = 'Questions, answered' }) {
+  return (
+    <section id="faq" className="nfaq">
+      <div className="container nfaq-grid">
+        <div className="section-head">
+          <h2>{title}</h2>
+          <p>Anything else? Call <a href={SITE.phoneHref}>{SITE.phone}</a>.</p>
+        </div>
+        <div className="nfaq-list">
+          {items.map((f) => (
+            <details key={f.q}>
+              <summary><span>{f.q}</span><ChevronDown size={20} aria-hidden="true" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function FinalCta() {
   return (
     <section className="cta">
       <div className="container cta-inner">
@@ -302,7 +364,9 @@ export default function Home() {
       <HowItWorks />
       <Gallery />
       <About />
+      <Reviews />
       <Area />
+      <FaqSection />
       <FinalCta />
     </>
   )
