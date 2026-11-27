@@ -46,7 +46,7 @@ export default function Footer() {
           <div>
             <h3>Find us</h3>
             <ul className="footer-contact">
-              <li><MapPin size={16} aria-hidden="true" /> {SITE.city}</li>
+              <li><MapPin size={16} aria-hidden="true" /> {SITE.street}, {SITE.city} {SITE.postalCode}</li>
               <li><Clock size={16} aria-hidden="true" /> {SITE.hours}</li>
               {GOOGLE_PROFILE_URL && <li><a href={GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer">Google reviews</a></li>}
               <li><Phone size={16} aria-hidden="true" /> <a href={SITE.phoneHref}>{SITE.phone}</a></li>

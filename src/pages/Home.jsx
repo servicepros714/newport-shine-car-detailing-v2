@@ -274,8 +274,8 @@ function Area() {
         </div>
         <div className="area-map">
           <iframe
-            title="Map of Newport Beach, CA"
-            src="https://www.google.com/maps?q=Newport+Beach,+CA&output=embed"
+            title={`Map of ${SITE.name}, ${SITE.city}`}
+            src={`https://www.google.com/maps?q=${encodeURIComponent(`${SITE.street}, ${SITE.city} ${SITE.postalCode}`)}&z=13&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen

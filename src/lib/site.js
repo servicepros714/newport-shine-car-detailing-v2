@@ -8,12 +8,23 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://newportshinec
 
 // Google Business Profile. Paste the profile link (kgmid search link) and rating when the owner shares them;
 // the reviews section, footer link and schema sameAs switch on by themselves.
-export const GOOGLE_PROFILE_URL = ''
-export const GOOGLE_RATING = null // e.g. { value: 5.0, count: 12 }
+export const GOOGLE_PROFILE_URL = 'https://www.google.com/search?kgmid=/g/11zc3kxjjl&q=Newport+Shine+Car+Detailing'
+export const GOOGLE_RATING = { value: 5.0, count: 11 } // as of Nov 27, 2026
 
 // Real Google reviews only: first name + last initial, typos fixed, no emojis. Mobile business: leave out
 // reviews that describe visiting a shop. e.g. { name: 'Maria G.', text: '…' }
-export const REVIEWS = []
+// Left out (Nov 27, 2026): Datloud Stuff (screen name), Vanessa C. ("this place"), Brandon C. ("coming back").
+// Trimmed: Arianna A. without "the atmosphere was so welcoming"; emojis removed; Ana P. is Google's translation.
+export const REVIEWS = [
+  { name: 'Arianna A.', text: 'I really enjoyed the detailing. Really efficient, and I would recommend them, 10 out of 10. I really love the customer service. Great job.' },
+  { name: 'Michael H.', text: 'These guys did an amazing job on my BMW M3.' },
+  { name: 'Marc Z.', text: 'Did an amazing job on my Hummer. Kudos!' },
+  { name: 'Destiny B.', text: 'Made my car look fantastic!' },
+  { name: 'Kelsey P.', text: 'Cesar is the bomb. Great work!' },
+  { name: 'Alyne A.', text: 'It’s the best experience ever!' },
+  { name: 'Valerie H.', text: 'Amazing service.' },
+  { name: 'Ana P.', text: 'Very good work, I liked it a lot.' },
+]
 // The Worker (worker/index.js) keeps its own copy of SERVICES for server-side price checks.
 
 export const SITE = {
@@ -24,6 +35,9 @@ export const SITE = {
   phoneSchema: '+1-949-867-6622',
   hours: 'Every day, 8 AM – 5 PM',
   city: 'Newport Beach, CA',
+  // Address exactly as the Google Business Profile shows it. Mobile only: customers don't visit.
+  street: '1433 Superior Ave',
+  postalCode: '92663',
   source: 'newport-shine',
   idPrefix: 'NWS-',
   firstSlot: '08:00', // must match worker/worker.js

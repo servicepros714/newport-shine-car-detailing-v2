@@ -26,8 +26,8 @@ function businessNode() {
     logo: abs('/icon-512.png'),
     // Cheapest visit (Basic) to the most complete one (Premium + wash). Never the add-on alone.
     priceRange: `$${basic.price}–$${premium.price + EXTERIOR.price}`,
-    // Mobile only, no storefront: city only (add streetAddress if the Google profile shows one).
-    address: { '@type': 'PostalAddress', addressLocality: HOME_CITY, addressRegion: 'CA', addressCountry: 'US' },
+    // Address exactly as the Google Business Profile shows it.
+    address: { '@type': 'PostalAddress', streetAddress: SITE.street, addressLocality: HOME_CITY, addressRegion: 'CA', postalCode: SITE.postalCode, addressCountry: 'US' },
     areaServed: [HOME_CITY, ...CITY_PAGES.map((p) => p.schemaCity || p.city)].map((c) => ({ '@type': 'City', name: `${c}, CA` })),
     openingHoursSpecification: [
       {
